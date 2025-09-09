@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shot Matcher</title>
+<style>
+  :root{--bd:#e5e7eb;--muted:#6b7280}
+  html,body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#fff}
+  .frame{max-width:1000px;margin:0 auto;padding:12px}
+  .card{border:1px solid var(--bd);border-radius:14px;padding:12px;background:#fff}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+  .video{width:100%;aspect-ratio:16/9;max-height:320px;background:#000;border:1px solid var(--bd);border-radius:10px;overflow:hidden;position:relative}
+  .video video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+  .actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--bd);background:#f9fafb;border-radius:999px;padding:8px 12px;cursor:pointer}
+  .note{font-size:12px;color:var(--muted);margin-top:6px}
+  @media(max-width:900px){.row{grid-template-columns:1fr}}
+</style>
+
+<div class="frame card">
+  <h3 id="title" style="margin:0 0 10px">Shot Matcher</h3>
+  <div class="row">
+    <div class="card">
+      <div style="margin:0 0 6px;font-size:14px;font-weight:600">Professional Example / 示范</div>
+      <div class="video">
+        <video id="pro" controls preload="metadata" playsinline
+          src="https://aach2028-nuvrg.wordpress.com/wp-content/uploads/2025/08/img_3623.mov"></video>
+      </div>
+    </div>
+    <div class="card">
+      <div style="margin:0 0 6px;font-size:14px;font-weight:600">Your Video / 你的视频</div>
+      <input id="file" type="file" accept="video/*"
+        style="width:100%;margin:0 0 8px;padding:10px;border:1px solid var(--bd);border-radius:10px">
+      <div class="video">
+        <video id="user" controls preload="metadata" playsinline></video>
+      </div>
+      <div class="actions">
+        <button class="btn" id="play">▶ Play Both</button>
+        <button class="btn" id="pause">⏸ Pause Both</button>
+        <button class="btn" id="half">0.5×</button>
+        <button class="btn" id="one">1×</button>
+      </div>
+      <div class="note">Privacy: your file never uploads; local preview only. 隐私：仅本地预览，不会上传。</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    const pro = document.getElementById("pro");
+    const user = document.getElementById("user");
+    const file = document.getElementById("file");
+    const play = document.getElementById("play");
+    const pause= document.getElementById("pause");
+    const half = document.getElementById("half");
+    const one  = document.getElementById("one");
+
+    file.addEventListener("change", ()=>{
+      const f = file.files && file.files[0]; if(!f) return;
+      if(user._blobURL) URL.revokeObjectURL(user._blobURL);
+      user._blobURL = URL.createObjectURL(f);
+      user.src = user._blobURL; user.load();
+    });
+
+    play.onclick = async ()=>{ try{ await pro.play(); await user.play(); }catch(e){} };
+    pause.onclick= ()=>{ pro.pause(); user.pause(); };
+    half.onclick = ()=>{ pro.playbackRate = user.playbackRate = 0.5; };
+    one.onclick  = ()=>{ pro.playbackRate = user.playbackRate = 1.0; };
+  })();
+</script>
+</html>
